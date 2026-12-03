@@ -1,4 +1,29 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on npalladium</title><link>https://npalladium.github.io/blog/posts/</link><description>Recent content in Posts on npalladium</description><generator>Hugo</generator><language>en-us</language><lastBuildDate>Mon, 16 Nov 2026 17:43:26 +0000</lastBuildDate><atom:link href="https://npalladium.github.io/blog/posts/index.xml" rel="self" type="application/rss+xml"/><item><title>SELTZER: A Monthly Infrastructure Review</title><link>https://npalladium.github.io/blog/posts/seltzer/</link><pubDate>Mon, 16 Nov 2026 17:43:26 +0000</pubDate><guid isPermaLink="false">/blog/posts/seltzer/</guid><description>&lt;p&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on npalladium</title><link>https://npalladium.github.io/blog/posts/</link><description>Recent content in Posts on npalladium</description><generator>Hugo</generator><language>en-us</language><lastBuildDate>Fri, 04 Dec 2026 01:31:59 +0530</lastBuildDate><atom:link href="https://npalladium.github.io/blog/posts/index.xml" rel="self" type="application/rss+xml"/><item><title>Suppress Locally, Compact Periodically</title><link>https://npalladium.github.io/blog/posts/linter-warnings-and-compaction/</link><pubDate>Fri, 04 Dec 2026 01:31:59 +0530</pubDate><guid isPermaLink="false">/blog/posts/linter-warnings-and-compaction/</guid><description>&lt;p&gt;
+A linter reports twenty warnings. Nineteen are familiar false positives. The twentieth is new. Before anyone can act on it, they have to notice that it isn&amp;#39;t one of the nineteen.&lt;/p&gt;
+&lt;p&gt;
+I want every unsuppressed warning to deserve attention. That doesn&amp;#39;t require a linter with no false positives. It requires recording the decisions already made, so the next person doesn&amp;#39;t have to make them again.&lt;/p&gt;
+&lt;div id="outline-container-headline-1" class="outline-2"&gt;
+&lt;h2 id="headline-1"&gt;
+The cost of leaving warnings alone
+&lt;/h2&gt;
+&lt;div id="outline-text-headline-1" class="outline-text-2"&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Cognitive tax.&lt;/strong&gt; Each warning requires deciding whether it needs investigation or is a familiar false positive.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Signal-to-noise degradation.&lt;/strong&gt; New violations become harder to spot and attribute to the change that introduced them.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Power of precedent.&lt;/strong&gt; Existing code teaches people and coding agents which patterns to repeat, even when the style guide says otherwise.&lt;sup class="footnote-reference"&gt;&lt;a id="footnote-reference-1" href="#footnote-1"&gt;1&lt;/a&gt;&lt;/sup&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Weakened enforcement.&lt;/strong&gt; CI gates become harder to maintain when the accepted baseline already contains warnings nobody intends to address.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Automation degradation.&lt;/strong&gt; IDEs, review tools, and coding agents waste effort presenting, investigating, or “fixing” noisy diagnostics.&lt;sup class="footnote-reference"&gt;&lt;a id="footnote-reference-2" href="#footnote-2"&gt;2&lt;/a&gt;&lt;/sup&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Suppression escalation.&lt;/strong&gt; Persistent noise makes disabling a rule for a file, directory, or project look increasingly reasonable.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="outline-container-headline-2" class="outline-2"&gt;
+&lt;h2 id="headline-2"&gt;
+Record the exception where it applies
+&lt;/h2&gt;
+&lt;div id="outline-text-headline-2" class="outline-text-2"&gt;
+&lt;p&gt;
+For an isolated false positive, I prefer the narrowest suppression the tool supports, with a reason. An exemption for one expression leaves the check active elsewhere in the file. “The analyzer cannot see the cleanup in this framework callback” carries information that “ignore warning” doesn&amp;#39;t.&lt;/p&gt;</description></item><item><title>SELTZER: A Monthly Infrastructure Review</title><link>https://npalladium.github.io/blog/posts/seltzer/</link><pubDate>Mon, 16 Nov 2026 17:43:26 +0000</pubDate><guid isPermaLink="false">/blog/posts/seltzer/</guid><description>&lt;p&gt;
 At a previous workplace, I scheduled a monthly infrastructure review&lt;sup class="footnote-reference"&gt;&lt;a id="footnote-reference-1" href="#footnote-1"&gt;1&lt;/a&gt;&lt;/sup&gt; with the product manager, the engineering manager, and occasionally other executives. We looked for ways to cut costs and improve the infrastructure.&lt;/p&gt;
 &lt;p&gt;
 We started with &lt;a href="https://www.brendangregg.com/usemethod.html"&gt;USE&lt;/a&gt;, &lt;a href="https://web.archive.org/web/20230111192952/https://www.weave.works/blog/the-red-method-key-metrics-for-microservices-architecture/"&gt;RED&lt;/a&gt;, and the &lt;a href="https://sre.google/sre-book/monitoring-distributed-systems/#xref_monitoring_golden-signals"&gt;golden signals from Google&amp;#39;s SRE book&lt;/a&gt;, alongside costs. Other questions gradually joined the agenda. One day we joked that we could call the whole thing SELTZER, but never managed to fill in all the letters.&lt;/p&gt;</description></item><item><title>Greenspun's Extended Family</title><link>https://npalladium.github.io/blog/posts/greenspuns-extended-family/</link><pubDate>Mon, 16 Nov 2026 17:43:26 +0000</pubDate><guid isPermaLink="false">/blog/posts/greenspuns-extended-family/</guid><description>&lt;p&gt;
