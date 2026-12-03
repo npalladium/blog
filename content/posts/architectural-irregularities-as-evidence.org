@@ -1,0 +1,28 @@
+#+TITLE: Architectural Irregularities as Evidence
+#+AUTHOR: npalladium
+#+DATE: 2026-12-04
+#+PUBLISHDATE: 2026-12-04T01:53:34+05:30
+#+LASTMOD: 2026-12-04T01:53:34+05:30
+#+TAGS[]: software-design programming
+#+OPTIONS: toc:nil num:nil
+#+STARTUP: showall
+
+In a well-designed system, architectural irregularities have a higher signal-to-noise ratio. When most code follows clear, justified conventions, a departure stands out.
+
+While writing [[https://npalladium.github.io/blog/posts/linter-warnings-and-compaction/][Suppress Locally, Compact Periodically]], I remembered [[https://maheshba.bitbucket.io/blog/2024/05/08/2024-ThreeLaws.html][Mahesh's three laws of software complexity]], especially the first: “A well-designed system will degrade into a badly designed system over time.” This feels like the same question at the architectural scale: what do exceptions reveal about the rules they depart from?
+
+These are the explanations I can think of (non-mutually exclusive and possibly non-exhaustive):
+
+- *The domain has evolved.* An existing abstraction no longer adequately represents reality. The apparent inconsistency is evidence that the model needs revision. This is one of the questions in [[https://npalladium.github.io/blog/posts/ostup/][Three Uneasy Pieces]]: does the contract represent the right domain semantics?
+- *The abstraction is too restrictive.* Developers repeatedly introduce escape hatches because the design makes legitimate operations unnecessarily difficult.
+- *A new abstraction is emerging.* Independently developed features share the same responsibilities and rules. [[https://npalladium.github.io/blog/posts/greenspuns-extended-family/][Greenspun's Extended Family]] describes how a mechanism can already exist in scattered code and conventions before anyone recognizes it as something the system has built.
+- *The engineering process is failing somewhere.* Someone misunderstood an invariant, couldn't discover the intended mechanism, or found the correct approach too expensive to follow. The irregularity points to a problem with guidance, tooling, review, or incentives—not necessarily a missing abstraction.
+
+Coding agents also make me think about architectural “compaction,” borrowing again from LSM trees:
+
+- *Writes:* agents make small, locally useful changes.
+- *Accumulation:* duplication, inconsistent conventions, and obsolete assumptions build up.
+- *Compaction:* periodic scouts examine that accumulated state and propose consolidations for review.
+- *Read amplification:* without consolidation, future agents have more exceptions and historical accidents to understand before making a change.
+
+[[https://posthog.com/blog/what-is-a-scout][PostHog’s scouts]] are an inspiration here. I’m exploring how they can help maintain an architecture—not just keep adding to it. Guidance in =AGENTS.md=, checks like TTSR, and possibly human review can prevent or catch some issues earlier. Scouts look across what still accumulates. More on scouts in a post soon.
