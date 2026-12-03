@@ -1,0 +1,78 @@
+#+TITLE: Suppress Locally, Compact Periodically
+#+AUTHOR: npalladium
+#+DATE: 2026-12-04
+#+PUBLISHDATE: 2026-12-04T01:31:59+05:30
+#+LASTMOD: 2026-12-04T01:31:59+05:30
+#+TAGS[]: programming tooling software-design
+#+OPTIONS: toc:nil num:nil
+#+STARTUP: showall
+
+A linter reports twenty warnings. Nineteen are familiar false positives. The twentieth is new. Before anyone can act on it, they have to notice that it isn't one of the nineteen.
+
+I want every unsuppressed warning to deserve attention. That doesn't require a linter with no false positives. It requires recording the decisions already made, so the next person doesn't have to make them again.
+
+* The cost of leaving warnings alone
+
+- *Cognitive tax.* Each warning requires deciding whether it needs investigation or is a familiar false positive.
+- *Signal-to-noise degradation.* New violations become harder to spot and attribute to the change that introduced them.
+- *Power of precedent.* Existing code teaches people and coding agents which patterns to repeat, even when the style guide says otherwise.[fn:1]
+- *Weakened enforcement.* CI gates become harder to maintain when the accepted baseline already contains warnings nobody intends to address.
+- *Automation degradation.* IDEs, review tools, and coding agents waste effort presenting, investigating, or “fixing” noisy diagnostics.[fn:2]
+- *Suppression escalation.* Persistent noise makes disabling a rule for a file, directory, or project look increasingly reasonable.
+
+* Record the exception where it applies
+
+For an isolated false positive, I prefer the narrowest suppression the tool supports, with a reason. An exemption for one expression leaves the check active elsewhere in the file. “The analyzer cannot see the cleanup in this framework callback” carries information that “ignore warning” doesn't.
+
+Suppressions can record:
+
+- *A legitimate exception.* The rule is useful, but this code has a reason to depart from it.
+- *An analyzer limitation.* The code is correct, but the analyzer lacks the information needed to recognize that.
+- *A deferred violation.* The warning identifies a problem the team has explicitly postponed fixing.
+
+Calling all three “false positives” hides the difference between an accepted exception, a tool limitation, and work still owed.
+
+Scope alone isn't enough. A line-level suppression copied onto new code can spread an exception just as a file-level suppression can. The reason has to apply to the new site too.
+
+Some rules are wrong for the project. If a rule repeatedly rejects code the team considers desirable, changing or disabling it may be better than maintaining hundreds of local exemptions.
+
+* Allow the old violations, not new ones
+
+Introducing a rule into an existing codebase needn't require fixing every violation first. Gusto describes a ratchet built around a removal-only list of rules with known violations. Rules can leave that list as violations disappear, but additions fail CI.[fn:1]
+
+I want that removal-only policy for individual occurrences: an explicit allow list records the accepted occurrences, and CI rejects anything outside it. A count alone can't provide that guarantee. Fixing one deprecated call and adding another keeps the total unchanged. A whole-file exemption also permits new violations in that file.
+
+In my experience, AI assistance has made custom scripts like this much cheaper to write. For a check against a deprecated function, a script can parse the abstract syntax tree (AST) and give each exempted call a unique exemption ID in an adjacent comment. A checked-in baseline records the ID, rule, repository-relative file path, enclosing declaration, and a hash of the call's normalized AST. Ignoring whitespace and source positions lets unrelated lines move without invalidating the exemption.
+
+The checker requires each ID to occur exactly once and match its baseline record. Copying a call with its comment duplicates the ID and fails the check. Removing the comment leaves an unsuppressed violation; inventing another ID fails because it isn't in the baseline. Changing the call, moving it to another declaration, or leaving a stale baseline entry also fails and requires review.[fn:3]
+
+To recognize the deprecated function through another name, the checker resolves imports with the language's compiler API and follows local alias bindings. The fingerprint includes the resolved target, so changing an alias's target changes the fingerprint too. An indirect call whose target the checker cannot resolve needs explicit review; comparing identifier text would silently miss aliases.
+
+For a migration, I want a removal-only baseline: CI compares it with the target branch and rejects added or changed records. A rule that permits legitimate exceptions needs an explicit review path for adding them. An accepted false positive shouldn't force a rule off, but silently regenerating the baseline would defeat the ratchet.[fn:4]
+
+In OMP, time-traveling stream rules (TTSR) can match generated text or code structure and, in an interrupting mode, stop a matching edit before the tool applies it. The rule then gives the agent corrective instructions.[fn:5] A useful correction names the preferred replacement.
+
+Stream rules shorten the feedback loop, while a repository check examines the combined result, including code outside the latest edit. I want both.
+
+* Compact the exceptions
+
+I think of suppressions a little like writes to a log-structured merge-tree (LSM tree): make individual additions cheap, then periodically merge and clean up what has accumulated.
+
+I prefer these audit triggers:
+
+- *Age:* revisit old entries after enough time has passed for the code or analyzer to have changed.
+- *Count:* investigate when exceptions to one rule accumulate and suggest a problem with the rule itself.
+- *Nearby changes:* reconsider a suppression when modifying the code it describes.
+- *A full audit:* occasionally look across the collection for patterns that local edits won't expose.
+
+I favor the same approach for documentation, configuration overrides, architectural exceptions, and other technical debt: make additions cheap, then periodically clean up what has accumulated. Requiring a complete reorganization for each addition makes recording expensive; never revisiting the additions makes understanding expensive.
+
+[fn:1] In [[https://engineering.gusto.com/the-case-for-ai-guardrails-how-we-switched-ai-from-copy-pasta-to-building-the-way-we-want-c4559b820e65][The Case for AI Guardrails]], Todd Sedano describes the deprecated calls, the removal-only ratchet, and custom rules that explain how to fix a violation. The occurrence-level AST baseline discussed here is my design suggestion. The article doesn't describe Gusto using that identity scheme.
+
+[fn:2] Daniel Lemire's [[https://lemire.me/blog/2023/03/15/precision-recall-and-why-you-shouldnt-crank-up-the-warnings-to-11/][Precision, recall and why you shouldn’t crank up the warnings to 11]] describes how false positives consume time even when the original author ignores them: someone else may investigate or report them. It also points out that changing correct code to satisfy a warning can introduce a real bug.
+
+[fn:3] These checks track an occurrence, not whether its exemption remains justified. Moving the same annotated call inside a loop can preserve its fingerprint while changing how often it runs. A more elaborate AST-based checker could also fingerprint the enclosing loops and branches to catch changes like this. Changes outside what the checker tracks still need a review of the exemption's reason.
+
+[fn:4] In [[https://overreacted.io/suppressions-of-suppressions/][Suppressions of Suppressions]], Dan Abramov discusses restricting suppression of consequential rules while retaining escape hatches. Additional review or tracking can make those exceptions explicit. Permission to suppress a rule is itself a policy worth enforcing.
+
+[fn:5] The OMP [[https://omp.sh/docs/ttsr][stream-rule documentation]] describes text and AST triggers, interruption modes, and corrective instructions. Coverage depends on the trigger, scope, and repeat settings. AST rules inspect code added by supported edit and write calls. They don't inspect the whole repository, and rules fire once per session by default.
